@@ -9,6 +9,7 @@ from __future__ import annotations
 from backend.app.schemas.common import AgentResult, Signal, SignalDirection
 from backend.app.schemas.report import Explanation, Prediction
 from models.ml import Predictor
+from models.ml.explain import explain_prediction
 
 
 class ExplainabilityAgent:
@@ -23,7 +24,7 @@ class ExplainabilityAgent:
         prediction: Prediction,
         features: dict[str, float],
     ) -> Explanation:
-        importances = self._predictor.feature_importances(features)
+        importances = explain_prediction(self._predictor, features)
 
         # Collect and rank all agent signals by (weight × agent influence).
         agent_influence = {f"{r.agent}_score": abs(importances.get(f"{r.agent}_score", 0.0))

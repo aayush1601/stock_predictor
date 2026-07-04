@@ -1,0 +1,37 @@
+{
+  "periods": 29,
+  "n_predictions": 870,
+  "threshold": 0.55,
+  "classification": {
+    "accuracy": 0.6805,
+    "precision": 0.6702,
+    "recall": 0.6173,
+    "f1": 0.6427,
+    "roc_auc": 0.7485,
+    "tp": 250,
+    "tn": 342,
+    "fp": 123,
+    "fn": 155
+  },
+  "strategy": {
+    "total_return": 1.8086,
+    "cagr": 0.5331,
+    "max_drawdown": -0.0897,
+    "sharpe": 2.7764
+  },
+  "benchmark": {
+    "total_return": 0.1879,
+    "cagr": 0.0739,
+    "max_drawdown": -0.1291,
+    "sharpe": 0.5423
+  },
+  "buy_and_hold": {
+    "total_return": 0.0461,
+    "cagr": 0.0188,
+    "max_drawdown": -0.1794,
+    "sharpe": 0.1941
+  },
+  "equity_curves": {
+    "strategy_vs_benchmark_hit_rate": 0.9655
+  }
+}

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI Equity Research — NSE/BSE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: "class",
+      theme: { extend: { fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] } } } };
+  </script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.6/babel.min.js"></script>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.8s linear infinite; }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+// Default API base (same origin when served by FastAPI; override the field for a remote API).
+const DEFAULT_API = (location.protocol.startsWith("http") ? location.origin : "http://localhost:8000");
+
+// Bundled sample so the dashboard renders even when the backend is offline.
+const SAMPLE_REPORT = {
+  ticker: "TCS", company_name: "Tata Consultancy Services Ltd", market: "IN", benchmark: "^NSEI",
+  composite_score: 0.106, risk_level: "LOW",
+  prediction: { horizon_days: 30, outperform_probability: 0.538, rating: "HOLD", confidence: 0.41, model_name: "logistic_v1" },
+  explanation: {
+    top_reasons: [
+      "The model estimates a 54% probability of outperforming the benchmark over 30 days → rating HOLD.",
+      "➕ Management guidance: Outlook and Guidance. The Board remains confident about the demand environment.",
+      "➕ Competitive moat: differentiated delivery model, long-standing client relationships.",
+      "➖ Valuation: PE 34.0 vs sector 24.4 — premium",
+      "➖ ROE: Weak ROE at 5%"
+    ],
+    positive_signals: [
+      { label: "Management guidance", direction: "BULLISH", detail: "Board confident on demand; mid-to-high teens growth", weight: 0.8 },
+      { label: "News: order win", direction: "BULLISH", detail: "TCS wins large multi-year order from European bank", weight: 0.7 },
+      { label: "Macro backdrop", direction: "BULLISH", detail: "GDP 6.3%, FII flow positive", weight: 0.5 }
+    ],
+    negative_signals: [
+      { label: "Valuation", direction: "BEARISH", detail: "PE 34.0 vs sector 24.4 — premium", weight: 0.6 },
+      { label: "ROE", direction: "BEARISH", detail: "Weak ROE at 5%", weight: 0.5 }
+    ],
+    feature_importances: {
+      valuation_score: -0.22, filings_score: 0.23, financial_score: -0.16,
+      sentiment_score: 0.11, news_score: 0.10, technical_score: 0.09, macro_score: 0.06, risk_score: -0.03
+    },
+    recommended_horizon_days: 30
+  },
+  agent_results: [
+    { agent: "financial", score: -0.22, confidence: 0.5, summary: "Mixed fundamentals: ROE 5%, revenue growth 1%, D/E 0.13, FCF margin 13%." },
+    { agent: "valuation", score: -0.42, confidence: 0.5, summary: "Looks expensive: PE 34.0 (sector 24.4), EV/EBITDA 18, DCF upside -27%." },
+    { agent: "technical", score: 0.25, confidence: 0.55, summary: "Range-bound: RSI 58, ADX 41, -1% from 52-week high." },
+    { agent: "news", score: 0.29, confidence: 0.45, summary: "News flow positive across 2 items. Key themes: order_win, results." },
+    { agent: "filings", score: 0.94, confidence: 0.6, summary: "Management tone optimistic across 6 indexed passages." },
+    { agent: "sentiment", score: 0.57, confidence: 0.35, summary: "Retail community bullish (60% bullish) with normal chatter." },
+    { agent: "macro", score: 0.34, confidence: 0.5, summary: "Macro backdrop supportive: GDP 6.3%, CPI 4.2%, FII flow +1.0." },
+    { agent: "risk", score: -0.12, confidence: 0.6, summary: "Risk level: LOW (1 flag). High volatility." }
+  ],
+  disclaimer: "Educational project. Not investment advice."
+};
+
+const RATING_STYLES = {
+  STRONG_BUY: "bg-emerald-500 text-white", BUY: "bg-emerald-400 text-emerald-950",
+  HOLD: "bg-amber-400 text-amber-950", SELL: "bg-rose-400 text-rose-950",
+  STRONG_SELL: "bg-rose-600 text-white"
+};
+const DIR_COLOR = { BULLISH: "text-emerald-500", BEARISH: "text-rose-500", NEUTRAL: "text-slate-400" };
+const RISK_STYLE = { LOW: "text-emerald-500", MEDIUM: "text-amber-500", HIGH: "text-rose-500" };
+
+function pct(x) { return (x * 100).toFixed(0) + "%"; }
+function scoreColor(s) { return s > 0.15 ? "#10b981" : s < -0.15 ? "#f43f5e" : "#94a3b8"; }
+
+// Radial gauge (SVG). value in [0,1].
+function Gauge({ value, label, sub, color }) {
+  const r = 52, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, value)));
+  return (
+    <div className="flex flex-col items-center">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r={r} fill="none" stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeWidth="12" />
+        <circle cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="12" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={off} transform="rotate(-90 70 70)" />
+        <text x="70" y="66" textAnchor="middle" className="fill-slate-900 dark:fill-white" fontSize="26" fontWeight="700">{pct(value)}</text>
+        <text x="70" y="88" textAnchor="middle" className="fill-slate-400" fontSize="11">{sub}</text>
+      </svg>
+      <div className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">{label}</div>
+    </div>
+  );
+}
+
+function RiskMeter({ level }) {
+  const levels = ["LOW", "MEDIUM", "HIGH"];
+  const idx = levels.indexOf(level);
+  const colors = ["bg-emerald-500", "bg-amber-500", "bg-rose-500"];
+  return (
+    <div className="flex flex-col items-center">
+      <div className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-2">Risk level</div>
+      <div className="flex gap-1.5">
+        {levels.map((l, i) => (
+          <div key={l} className={"h-3 w-10 rounded-full " + (i <= idx ? colors[idx] : "bg-slate-200 dark:bg-slate-800")} />
+        ))}
+      </div>
+      <div className={"mt-2 text-lg font-bold " + (RISK_STYLE[level] || "")}>{level}</div>
+    </div>
+  );
+}
+
+function AgentCard({ a }) {
+  const dir = a.score > 0.15 ? "BULLISH" : a.score < -0.15 ? "BEARISH" : "NEUTRAL";
+  return (
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      <div className="flex items-center justify-between">
+        <span className="font-semibold capitalize">{a.agent}</span>
+        <span className={"text-xs font-bold " + DIR_COLOR[dir]}>{dir}</span>
+      </div>
+      <div className="mt-2 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div className="h-full rounded-full" style={{
+          width: Math.abs(a.score) * 50 + "%", marginLeft: a.score < 0 ? (50 - Math.abs(a.score) * 50) + "%" : "50%",
+          background: scoreColor(a.score) }} />
+      </div>
+      <div className="mt-1 flex justify-between text-xs text-slate-400">
+        <span>score {a.score >= 0 ? "+" : ""}{a.score.toFixed(2)}</span>
+        <span>conf {pct(a.confidence)}</span>
+      </div>
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-snug">{a.summary}</p>
+    </div>
+  );
+}
+
+function ImportanceBars({ importances }) {
+  const entries = Object.entries(importances).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const max = Math.max(...entries.map(([, v]) => Math.abs(v)), 0.001);
+  return (
+    <div className="space-y-2">
+      {entries.map(([k, v]) => (
+        <div key={k} className="flex items-center gap-2 text-xs">
+          <div className="w-28 shrink-0 text-slate-500 dark:text-slate-400 text-right">{k.replace("_score", "")}</div>
+          <div className="flex-1 relative h-4 bg-slate-100 dark:bg-slate-800 rounded">
+            <div className="absolute top-0 bottom-0 left-1/2 w-px bg-slate-300 dark:bg-slate-600" />
+            <div className="absolute top-0 bottom-0 rounded" style={{
+              width: (Math.abs(v) / max) * 50 + "%",
+              left: v < 0 ? (50 - (Math.abs(v) / max) * 50) + "%" : "50%",
+              background: v >= 0 ? "#10b981" : "#f43f5e" }} />
+          </div>
+          <div className="w-12 tabular-nums text-slate-500">{v >= 0 ? "+" : ""}{v.toFixed(2)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SignalList({ title, signals, tone }) {
+  const color = tone === "pos" ? "border-emerald-500/40" : "border-rose-500/40";
+  return (
+    <div>
+      <h4 className={"text-xs font-semibold uppercase tracking-wide mb-2 " + (tone === "pos" ? "text-emerald-500" : "text-rose-500")}>{title}</h4>
+      <ul className="space-y-2">
+        {signals.length === 0 && <li className="text-xs text-slate-400">None</li>}
+        {signals.map((s, i) => (
+          <li key={i} className={"border-l-2 pl-2 " + color}>
+            <div className="text-sm font-medium">{s.label}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">{s.detail}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Card({ children, className }) {
+  return <div className={"rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 " + (className || "")}>{children}</div>;
+}
+
+function App() {
+  const [ticker, setTicker] = useState("TCS");
+  const [horizon, setHorizon] = useState(30);
+  const [apiBase, setApiBase] = useState(DEFAULT_API);
+  const [report, setReport] = useState(SAMPLE_REPORT);
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState("Showing bundled sample. Click Analyze to query the API.");
+  const [dark, setDark] = useState(true);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
+
+  async function analyze() {
+    setLoading(true); setNotice("");
+    try {
+      const res = await fetch(apiBase.replace(/\/$/, "") + "/api/v1/analyze", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticker, horizon_days: horizon, market: "IN" })
+      });
+      if (!res.ok) throw new Error("API " + res.status);
+      const data = await res.json();
+      setReport(data.report);
+      setNotice("Live result from " + apiBase);
+    } catch (e) {
+      setReport({ ...SAMPLE_REPORT, ticker: ticker.toUpperCase() });
+      setNotice("API unreachable (" + e.message + ") — showing sample. Start the backend: uvicorn backend.app.main:app");
+    } finally { setLoading(false); }
+  }
+
+  const p = report.prediction, ex = report.explanation;
+  const sentimentAgent = report.agent_results.find(a => a.agent === "sentiment");
+  const sentimentVal = sentimentAgent ? (sentimentAgent.score + 1) / 2 : 0.5;
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-6">
+      {/* Header */}
+      <header className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <h1 className="text-2xl font-bold">Agentic AI Equity Research</h1>
+          <p className="text-sm text-slate-500">Multi-agent analysis for NSE/BSE · outperformance vs NIFTY 50</p>
+        </div>
+        <button onClick={() => setDark(!dark)} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-sm hover:bg-slate-200 dark:hover:bg-slate-800">
+          {dark ? "☀ Light" : "🌙 Dark"}
+        </button>
+      </header>
+
+      {/* Controls */}
+      <Card className="mb-6">
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className="block text-xs text-slate-500 mb-1">Ticker (NSE)</label>
+            <input value={ticker} onChange={e => setTicker(e.target.value.toUpperCase())}
+              onKeyDown={e => e.key === "Enter" && analyze()}
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 w-40 font-mono" placeholder="TCS" />
+          </div>
+          <div>
+            <label className="block text-xs text-slate-500 mb-1">Horizon</label>
+            <select value={horizon} onChange={e => setHorizon(Number(e.target.value))}
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent dark:bg-slate-900 px-3 py-2">
+              <option value={30}>30 days</option><option value={60}>60 days</option><option value={90}>90 days</option>
+            </select>
+          </div>
+          <button onClick={analyze} disabled={loading}
+            className="rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 font-medium disabled:opacity-60 flex items-center gap-2">
+            {loading && <span className="spin inline-block h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>}
+            {loading ? "Analyzing…" : "Analyze"}
+          </button>
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-xs text-slate-500 mb-1">API base</label>
+            <input value={apiBase} onChange={e => setApiBase(e.target.value)}
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 w-full text-sm" />
+          </div>
+        </div>
+        {notice && <p className="mt-3 text-xs text-amber-600 dark:text-amber-400">{notice}</p>}
+      </Card>
+
+      {/* Verdict banner */}
+      <Card className="mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="text-sm text-slate-500">{report.company_name} · {report.ticker} · {report.benchmark}</div>
+            <div className="mt-1 flex items-center gap-3">
+              <span className={"rounded-lg px-3 py-1 text-lg font-bold " + (RATING_STYLES[p.rating] || "bg-slate-400")}>{p.rating.replace("_", " ")}</span>
+              <span className="text-slate-500 text-sm">over {p.horizon_days} days · model {p.model_name}</span>
+            </div>
+          </div>
+          <div className="flex gap-6">
+            <Gauge value={p.outperform_probability} label="Outperform prob." sub="vs NIFTY" color="#6366f1" />
+            <Gauge value={p.confidence} label="Confidence" sub="model" color="#0ea5e9" />
+            <Gauge value={(report.composite_score + 1) / 2} label="Composite" sub="bear→bull" color={scoreColor(report.composite_score)} />
+          </div>
+        </div>
+      </Card>
+
+      {/* Meters row */}
+      <div className="grid md:grid-cols-3 gap-6 mb-6">
+        <Card className="flex items-center justify-center"><RiskMeter level={report.risk_level} /></Card>
+        <Card className="flex items-center justify-center"><Gauge value={sentimentVal} label="Social sentiment" sub="bear→bull" color="#a855f7" /></Card>
+        <Card>
+          <h3 className="text-sm font-semibold text-slate-500 mb-3">Why this call</h3>
+          <ul className="space-y-1.5 text-sm">
+            {ex.top_reasons.slice(0, 5).map((r, i) => <li key={i} className="leading-snug">{r}</li>)}
+          </ul>
+        </Card>
+      </div>
+
+      {/* Agents */}
+      <h2 className="text-lg font-semibold mb-3">Agent panel</h2>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {report.agent_results.map(a => <AgentCard key={a.agent} a={a} />)}
+      </div>
+
+      {/* Explainability + signals */}
+      <div className="grid lg:grid-cols-2 gap-6 mb-6">
+        <Card>
+          <h3 className="text-sm font-semibold text-slate-500 mb-3">Feature importance (SHAP-style)</h3>
+          <ImportanceBars importances={ex.feature_importances} />
+        </Card>
+        <Card className="grid grid-cols-2 gap-4">
+          <SignalList title="Positive signals" signals={ex.positive_signals} tone="pos" />
+          <SignalList title="Negative signals" signals={ex.negative_signals} tone="neg" />
+        </Card>
+      </div>
+
+      <p className="text-xs text-slate-400 text-center pb-8">{report.disclaimer}</p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

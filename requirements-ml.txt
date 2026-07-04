@@ -1,8 +1,7 @@
-# ── Data & feature engineering (Phase 3-4) ───────────────────────────────
+# ── Live data providers (Phase 3-4) ──────────────────────────────────────
+# pandas / numpy are in requirements.txt (core). Indicators are implemented
+# in-repo (services/data/indicators.py), so pandas-ta is NOT required.
 yfinance>=0.2.40
-pandas>=2.2
-numpy>=1.26
-pandas-ta>=0.3.14b        # technical indicators (fallback impls provided in-repo)
 
 # ── ML models (Phase 7) ──────────────────────────────────────────────────
 scikit-learn>=1.4

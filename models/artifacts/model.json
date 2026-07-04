@@ -1,0 +1,62 @@
+{
+  "name": "logistic_v1",
+  "weights": {
+    "financial_score": 0.34903900267849347,
+    "valuation_score": 0.2507874183106706,
+    "technical_score": 0.19908030876646565,
+    "news_score": 0.16465704880470658,
+    "filings_score": 0.11853496126706503,
+    "sentiment_score": 0.10410511036499644,
+    "macro_score": 0.10296292350636467,
+    "risk_score": 0.21220714223254056
+  },
+  "intercept": -0.10688910770463005,
+  "mean": {
+    "financial_score": 0.0011996652184417605,
+    "valuation_score": 0.015788251543682102,
+    "technical_score": 0.005618194368714803,
+    "news_score": -0.004112099687218912,
+    "filings_score": -0.004284389717633355,
+    "sentiment_score": 0.01350996371447377,
+    "macro_score": -0.0014186885513180515,
+    "risk_score": -0.18213260768220865
+  },
+  "std": {
+    "financial_score": 0.47627058936298805,
+    "valuation_score": 0.47812736918111476,
+    "technical_score": 0.48227712301806785,
+    "news_score": 0.48601374380046597,
+    "filings_score": 0.47354943038238395,
+    "sentiment_score": 0.483348639178854,
+    "macro_score": 0.47729042069292965,
+    "risk_score": 0.48514928005349534
+  },
+  "features": [
+    "financial_score",
+    "valuation_score",
+    "technical_score",
+    "news_score",
+    "filings_score",
+    "sentiment_score",
+    "macro_score",
+    "risk_score"
+  ],
+  "metadata": {
+    "trained_at": "2026-07-04T11:06:10.839726+00:00",
+    "n_samples": 4000,
+    "best_model": "logistic_regression",
+    "best_model_metrics": {
+      "accuracy": 0.609,
+      "precision": 0.5933,
+      "recall": 0.5621,
+      "f1": 0.5773,
+      "roc_auc": 0.6602,
+      "tp": 267,
+      "tn": 342,
+      "fp": 183,
+      "fn": 208
+    },
+    "deployed_model": "logistic_regression",
+    "note": "Deployed model is the dependency-free logistic predictor. Best by ROC-AUC in comparison: logistic_regression."
+  }
+}

@@ -18,7 +18,13 @@ lint:               ## Static checks
 fmt:                ## Auto-format
 	ruff check --fix .
 
-docker-up:          ## Build & start the full stack
+docker-build:       ## Build the production image
+	docker build -f deployment/docker/Dockerfile -t equity-research .
+
+docker-run:         ## Run the production image
+	docker run -p 8000:8000 -e APP_ENV=production equity-research
+
+docker-up:          ## Build & start the full stack (API + Redis + Postgres)
 	docker compose -f deployment/docker/docker-compose.yml up --build
 
 docker-down:

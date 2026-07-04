@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     default_benchmark: str = "^NSEI"           # NIFTY 50 on yfinance
     yfinance_suffix: str = ".NS"               # NSE suffix
     supported_horizons: tuple[int, ...] = (30, 60, 90)
+    data_use_live: bool = True                 # try live yfinance before synthetic
+    orchestrator: str = "linear"               # "linear" or "graph" (see agents.graph)
 
     # LLM (pluggable, offline by default)
     llm_provider: LLMProvider = LLMProvider.offline
@@ -74,6 +76,9 @@ class Settings(BaseSettings):
     # Rate limiting
     rate_limit_enabled: bool = True
     rate_limit_per_minute: int = 60
+
+    # ML model artifact (trained in Phase 7; None/absent → heuristic baseline)
+    model_artifact_path: str | None = "models/artifacts/model.json"
 
     # Persistence / RAG (optional in early phases)
     database_url: str | None = None

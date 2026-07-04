@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic AI Equity Research Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Style Sheet -->
+    <link rel="stylesheet" href="/frontend/app.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">🇮🇳</div>
+                <div>
+                    <h1>IndiFund</h1>
+                    <p class="subtitle">Agentic Research Platform</p>
+                </div>
+            </div>
+            
+            <div class="search-section">
+                <h2>Analyze Company</h2>
+                <form id="analyze-form">
+                    <div class="form-group">
+                        <label for="ticker-input">Ticker Symbol (NSE/BSE)</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔍</span>
+                            <input type="text" id="ticker-input" placeholder="e.g. TCS, RELIANCE, INFYS" required autocomplete="off">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="horizon-select">Investment Horizon</label>
+                        <select id="horizon-select">
+                            <option value="30" selected>30 Days</option>
+                            <option value="60">60 Days</option>
+                            <option value="90">90 Days</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="market-select">Market</label>
+                        <select id="market-select">
+                            <option value="IN" selected>India (NSE/BSE)</option>
+                            <option value="US">United States (US)</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" id="submit-btn" class="primary-btn">
+                        <span class="btn-text">Generate Report</span>
+                        <span class="spinner hidden"></span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>Status: <span class="status-indicator online"></span> API Online</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Empty State / Welcome Screen -->
+            <section id="welcome-view" class="main-view welcome-card">
+                <div class="welcome-content">
+                    <div class="welcome-badge">Phase 1–2 Standalone Core</div>
+                    <h2>Welcome to the Equity Research Dashboard</h2>
+                    <p>Enter a ticker (e.g. <strong>TCS</strong>, <strong>RELIANCE</strong>, or <strong>INFY</strong>) on the left sidebar to run the multi-agent ensemble analysis. The system orchestrates multiple specialists to generate a professional research report, outlining outperformance probability, news sentiment, technical factors, risk levels, and SHAP-based feature driver importances.</p>
+                    <div class="suggested-tickers">
+                        <span>Try:</span>
+                        <button class="suggested-btn" data-ticker="TCS">TCS</button>
+                        <button class="suggested-btn" data-ticker="RELIANCE">RELIANCE</button>
+                        <button class="suggested-btn" data-ticker="INFY">INFY</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <section id="loading-view" class="main-view loading-card hidden">
+                <div class="loading-content">
+                    <div class="radar-scan">
+                        <div class="radar-circle"></div>
+                        <div class="radar-glow"></div>
+                    </div>
+                    <h3>Running Specialist Agents...</h3>
+                    <p id="loading-status">Orchestrator scheduling Financial, Valuation, Technical, and News stubs...</p>
+                    <div class="loading-pipeline">
+                        <div class="step-dot active" data-step="0">Plan</div>
+                        <div class="step-dot" data-step="1">Specialists</div>
+                        <div class="step-dot" data-step="2">Prediction</div>
+                        <div class="step-dot" data-step="3">Explainability</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Report View -->
+            <section id="report-view" class="main-view report-container hidden">
+                <!-- Header Panel -->
+                <header class="report-header glass-card">
+                    <div class="header-main">
+                        <div>
+                            <span class="ticker-badge" id="report-ticker">TCS</span>
+                            <h2 id="report-company-name">Tata Consultancy Services Ltd.</h2>
+                            <p class="as-of-date">As of <span id="report-date">July 4, 2026, 4:00 PM</span> • Market: <span id="report-market">IN</span> • Benchmark: <span id="report-benchmark">^NSEI</span></p>
+                        </div>
+                        <div class="recommendation-badge" id="report-rating">STRONG_BUY</div>
+                    </div>
+                </header>
+
+                <!-- Core Quantitative Gauges -->
+                <div class="report-grid-top">
+                    <!-- Gauge 1: Outperformance Probability -->
+                    <div class="gauge-card glass-card">
+                        <h3>Outperformance Prob.</h3>
+                        <p class="card-subtitle">Probability of beating NIFTY 50</p>
+                        <div class="radial-gauge-container">
+                            <svg class="radial-gauge" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                <circle class="gauge-fill" id="prob-gauge-fill" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                            </svg>
+                            <div class="gauge-value" id="prob-value">78%</div>
+                        </div>
+                        <div class="gauge-footer" id="prob-footer">Horizon: 30 days</div>
+                    </div>
+
+                    <!-- Gauge 2: Model Confidence -->
+                    <div class="gauge-card glass-card">
+                        <h3>Model Confidence</h3>
+                        <p class="card-subtitle">Ensemble consensus strength</p>
+                        <div class="radial-gauge-container">
+                            <svg class="radial-gauge" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                <circle class="gauge-fill" id="conf-gauge-fill" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                            </svg>
+                            <div class="gauge-value" id="conf-value">85%</div>
+                        </div>
+                        <div class="gauge-footer" id="conf-footer">Model: Heuristic Ensemble</div>
+                    </div>
+
+                    <!-- Risk and Composite Cards -->
+                    <div class="risk-score-card glass-card">
+                        <div class="metric-segment">
+                            <h3>Risk Level</h3>
+                            <p class="card-subtitle">Volatility & drawdown risk</p>
+                            <div class="risk-meter-container">
+                                <span class="risk-badge" id="report-risk-badge">MEDIUM</span>
+                                <div class="risk-slider">
+                                    <div class="risk-slider-track"></div>
+                                    <div class="risk-slider-handle" id="risk-handle" style="left: 50%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="card-divider">
+                        <div class="metric-segment">
+                            <h3>Composite Analyst Score</h3>
+                            <p class="card-subtitle">Aggregated agent sentiment (-1 to +1)</p>
+                            <div class="score-bar-container">
+                                <div class="score-value-text" id="composite-score-text">+0.48</div>
+                                <div class="score-bar">
+                                    <div class="score-bar-fill" id="score-bar-fill" style="width: 74%;"></div>
+                                </div>
+                                <div class="score-bar-labels">
+                                    <span>Bearish</span>
+                                    <span>Neutral</span>
+                                    <span>Bullish</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Executive Summary -->
+                <div class="report-grid-middle">
+                    <div class="summary-card glass-card">
+                        <h3>Executive Summary</h3>
+                        <div class="top-reasons" id="top-reasons-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                    
+                    <div class="feature-importance-card glass-card">
+                        <h3>Feature Driver Importances</h3>
+                        <p class="card-subtitle">SHAP-style relative driver contributions</p>
+                        <div class="shap-chart" id="shap-chart-container">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signals Breakdowns -->
+                <div class="report-grid-signals">
+                    <!-- Positive Drivers -->
+                    <div class="signals-card glass-card positive-signals">
+                        <h3>🟢 Positive / Bullish Drivers</h3>
+                        <div class="signals-list" id="positive-signals-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Negative Drivers -->
+                    <div class="signals-card glass-card negative-signals">
+                        <h3>🔴 Risks / Bearish Drivers</h3>
+                        <div class="signals-list" id="negative-signals-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Specialist Agent Cards -->
+                <div class="agent-breakdown-section">
+                    <h3>Specialist Agent Opinions</h3>
+                    <div class="agent-grid" id="agent-cards-container">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Warnings & Warnings Footer -->
+                <div id="warnings-banner" class="warnings-card glass-card hidden">
+                    <h3>⚠️ System Warnings / Data Quality Flags</h3>
+                    <ul id="warnings-list">
+                        <!-- Populated dynamically -->
+                    </ul>
+                </div>
+
+                <!-- Disclaimer Footer -->
+                <footer class="report-footer-meta">
+                    <p id="report-disclaimer">Disclaimer: Educational project. Not investment advice. No warranty. Do your own research.</p>
+                    <p class="elapsed-time">Analysis computed in <span id="report-elapsed">0.0</span> ms</p>
+                </footer>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script File -->
+    <script src="/frontend/app.js"></script>
+</body>
+</html>

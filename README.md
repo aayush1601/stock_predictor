@@ -8,11 +8,16 @@ probability that the stock will outperform the NIFTY 50 over a 30 / 60 / 90-day 
 The output is a **professional research report**, not a naked BUY/SELL flag. Every
 prediction ships with its top drivers, confidence, positive/negative signals and risks.
 
-> **Status:** Phases 1–2 complete (architecture, scaffold, backend + REST API).
-> The remaining phases (data, technicals, news/sentiment, RAG, ML, orchestration,
-> explainability, dashboard, backtesting, deployment) are scaffolded with typed
-> interfaces and heuristic stubs so the system **runs today** and is filled in
-> incrementally. See `docs/ROADMAP.md`.
+> **Status: all 12 phases implemented.** Architecture & async backend; graph (DAG)
+> orchestration of 8 agents with LangGraph-optional execution; live NSE data
+> (yfinance) + in-repo technical indicators; live RSS news + event classifier +
+> FinBERT-seam sentiment; RAG over filings (chunk→embed→retrieve with citations); a
+> train/compare ML pipeline deploying a dependency-free model behind the predictor
+> seam; unified SHAP-capable explainability; a backtesting engine (Sharpe / drawdown
+> vs NIFTY & Buy-and-Hold); a zero-build React dashboard at `/dashboard`; and
+> container/CI/Render/Railway deployment. Everything **runs today**, offline, with
+> free/heuristic defaults that upgrade to hosted LLMs / FinBERT / ChromaDB /
+> XGBoost / LangGraph by config or `pip install`. See `docs/ROADMAP.md`.
 
 ---
 

@@ -15,12 +15,16 @@ _POSITIVE = {
     "outperform", "strong", "expansion", "gain", "gains", "rally", "bullish", "rise",
     "higher", "raised", "wins", "order", "orders", "partnership", "approval", "boost",
     "robust", "improve", "improved", "momentum", "demand", "dividend", "buyback",
+    "confident", "resilient", "accelerate", "accelerated", "healthy", "expand",
+    "expanding", "reaffirm", "outperformance", "upbeat", "solid",
 }
 _NEGATIVE = {
     "miss", "misses", "decline", "fall", "falls", "loss", "losses", "downgrade",
     "underperform", "weak", "cut", "cuts", "lawsuit", "probe", "fraud", "default",
     "bearish", "drop", "plunge", "slump", "warning", "risk", "risks", "recall",
     "layoff", "layoffs", "debt", "concern", "concerns", "slowdown", "delay", "fine",
+    "cautious", "soft", "uneven", "pressure", "sluggish", "subdued", "moderated",
+    "headwind", "headwinds", "delayed", "muted", "volatility",
 }
 
 _WORD_RE = re.compile(r"[a-zA-Z']+")

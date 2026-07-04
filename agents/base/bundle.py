@@ -17,7 +17,9 @@ class CompanyDataBundle:
     ticker: str
     company_name: str
     market: str = "IN"
-    is_synthetic: bool = True  # True when generated offline (no live data)
+    is_synthetic: bool = True  # True when NO section came from a live provider
+    # Per-section provenance: section name -> "live" | "synthetic".
+    sources: dict[str, str] = field(default_factory=dict)
 
     # Fundamentals (latest + trends). Values are illustrative when synthetic.
     fundamentals: dict[str, float] = field(default_factory=dict)

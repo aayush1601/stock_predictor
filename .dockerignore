@@ -1,0 +1,25 @@
+# Keep the build context (and image) small.
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+tests
+docs
+frontend/README.md
+*.md
+!README.md
+.env
+.env.*
+!.env.example
+models/artifacts/*.pkl
+models/artifacts/*.joblib
+models/artifacts/backtest.json
+rag/store/chroma
+data
+*.log
+.DS_Store

@@ -1,0 +1,61 @@
+{
+  "best_model": "logistic_regression",
+  "comparison": {
+    "logistic_regression": {
+      "accuracy": 0.609,
+      "precision": 0.5933,
+      "recall": 0.5621,
+      "f1": 0.5773,
+      "roc_auc": 0.6602,
+      "tp": 267,
+      "tn": 342,
+      "fp": 183,
+      "fn": 208
+    },
+    "random_forest": {
+      "accuracy": 0.617,
+      "precision": 0.6111,
+      "recall": 0.5326,
+      "f1": 0.5692,
+      "roc_auc": 0.6488,
+      "tp": 253,
+      "tn": 364,
+      "fp": 161,
+      "fn": 222
+    },
+    "gradient_boosting": {
+      "accuracy": 0.596,
+      "precision": 0.5831,
+      "recall": 0.5242,
+      "f1": 0.5521,
+      "roc_auc": 0.641,
+      "tp": 249,
+      "tn": 347,
+      "fp": 178,
+      "fn": 226
+    },
+    "lightgbm": {
+      "accuracy": 0.576,
+      "precision": 0.556,
+      "recall": 0.5326,
+      "f1": 0.5441,
+      "roc_auc": 0.6061,
+      "tp": 253,
+      "tn": 323,
+      "fp": 202,
+      "fn": 222
+    }
+  },
+  "deployed": "logistic_v1",
+  "features": [
+    "financial_score",
+    "valuation_score",
+    "technical_score",
+    "news_score",
+    "filings_score",
+    "sentiment_score",
+    "macro_score",
+    "risk_score"
+  ],
+  "n_samples": 4000
+}

@@ -17,7 +17,15 @@ def test_health():
 def test_root_banner():
     resp = client.get("/")
     assert resp.status_code == 200
-    assert "analyze" in resp.json()
+    assert "text/html" in resp.headers["content-type"]
+    assert "Agentic AI Equity Research Platform" in resp.text
+
+
+def test_dashboard_served():
+    resp = client.get("/dashboard")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers["content-type"]
+    assert "Agentic AI Equity Research" in resp.text
 
 
 def test_analyze_happy_path():
@@ -39,3 +47,20 @@ def test_analyze_get_wrapper():
     resp = client.get("/api/v1/analyze/RELIANCE?horizon_days=60")
     assert resp.status_code == 200
     assert resp.json()["report"]["ticker"] == "RELIANCE"
+
+
+def test_prices_endpoint():
+    resp = client.get("/api/v1/prices/TCS?days=120")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["ticker"] == "TCS"
+    assert len(body["candles"]) > 20
+    c = body["candles"][0]
+    assert {"time", "open", "high", "low", "close", "volume"} <= set(c)
+    assert c["high"] >= c["low"]
+
+
+def test_prices_deterministic_offline():
+    a = client.get("/api/v1/prices/INFY?days=60").json()["candles"]
+    b = client.get("/api/v1/prices/INFY?days=60").json()["candles"]
+    assert a == b  # synthetic series is reproducible

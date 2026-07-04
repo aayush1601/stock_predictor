@@ -1,0 +1,25 @@
+# Render blueprint — one-click deploy of the API + dashboard.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: equity-research-api
+    runtime: docker
+    dockerfilePath: ./deployment/docker/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DATA_USE_LIVE
+        value: "true"          # Render can reach Yahoo; set false to force synthetic
+      - key: LLM_PROVIDER
+        value: offline
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "60"
+    # PORT is injected by Render and honoured by start.sh.

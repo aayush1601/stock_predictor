@@ -38,3 +38,19 @@ class HealthResponse(BaseModel):
     version: str
     environment: str
     llm_provider: str
+
+
+class Candle(BaseModel):
+    time: str  # YYYY-MM-DD
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: int
+
+
+class PricesResponse(BaseModel):
+    ticker: str
+    currency: str
+    is_synthetic: bool
+    candles: list[Candle]
