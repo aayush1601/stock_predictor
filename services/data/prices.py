@@ -23,7 +23,7 @@ class PriceService:
         self._use_live = use_live
 
     def get_candles(self, ticker: str, market: str = "IN", days: int = 180) -> dict:
-        """Return ``{ticker, currency, is_synthetic, candles:[{time,open,high,low,close,volume}]}``."""
+        """Return ``{ticker, currency, is_synthetic, candles: [{time, open, high, ...}]}``."""
         if self._use_live:
             live = self._try_live(ticker, market, days)
             if live is not None:

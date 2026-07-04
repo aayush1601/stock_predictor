@@ -166,15 +166,16 @@ def filings(ticker: str) -> dict[str, str]:
             f"We reaffirm our commitment to disciplined capital allocation and shareholder returns."
         ),
         "risk_factors": (
-            f"Risk Factors. Our business is exposed to macroeconomic volatility, "
-            f"currency fluctuation (notably USD-INR), input-cost inflation and "
-            f"intensifying competition. Client concentration and delayed decision-making "
-            f"could impact near-term revenue. Regulatory changes and cyber-security "
-            f"threats represent additional risks that management actively monitors and mitigates."
+            "Risk Factors. Our business is exposed to macroeconomic volatility, "
+            "currency fluctuation (notably USD-INR), input-cost inflation and "
+            "intensifying competition. Client concentration and delayed decision-making "
+            "could impact near-term revenue. Regulatory changes and cyber-security "
+            "threats represent additional risks that management actively monitors and mitigates."
         ),
         "capex_and_expansion": (
             f"Capital Expenditure and Expansion. During the year {name} invested in new "
-            f"capacity, technology platforms and talent. We {'accelerated' if upbeat else 'moderated'} "
+            "capacity, technology platforms and talent. "
+            f"We {'accelerated' if upbeat else 'moderated'} "
             f"capex to fund expansion into new geographies and adjacent product lines. "
             f"Planned capital expenditure for the next year is aimed at capacity, automation "
             f"and research and development."

@@ -12,10 +12,10 @@ is what lets the platform run in restricted/offline environments unchanged.
 """
 from __future__ import annotations
 
+from agents.base.bundle import CompanyDataBundle
 from backend.app.core.logging import get_logger
 
 from . import synthetic
-from agents.base.bundle import CompanyDataBundle
 
 logger = get_logger("services.yahoo")
 
@@ -38,6 +38,7 @@ class YahooProvider:
     def build_bundle(self, ticker: str, market: str = "IN") -> CompanyDataBundle | None:
         try:
             import yfinance as yf  # lazy: core stays offline-capable
+
             from .indicators import compute_technical_features
         except ImportError:
             return None
@@ -109,7 +110,9 @@ class YahooProvider:
         fcf = self._get(info, "freeCashflow", 0.0)
         live = {
             "revenue_growth_yoy": self._get(info, "revenueGrowth", base["revenue_growth_yoy"]),
-            "net_profit_growth_yoy": self._get(info, "earningsGrowth", base["net_profit_growth_yoy"]),
+            "net_profit_growth_yoy": self._get(
+                info, "earningsGrowth", base["net_profit_growth_yoy"]
+            ),
             "eps_growth_yoy": self._get(info, "earningsQuarterlyGrowth", base["eps_growth_yoy"]),
             "operating_margin": self._get(info, "operatingMargins", base["operating_margin"]),
             "net_margin": self._get(info, "profitMargins", base["net_margin"]),
