@@ -23,7 +23,7 @@ htmlcov/
 models/artifacts/*.pkl
 models/artifacts/*.joblib
 models/artifacts/*.onnx
-data/
+/data/
 *.parquet
 *.csv
 !tests/**/*.csv
