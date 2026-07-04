@@ -1,0 +1,21 @@
+flowchart TD
+    U([User / Dashboard]) -->|POST /analyze| ORCH[Orchestrator Agent]
+
+    ORCH --> DATA[MarketDataService<br/>live yfinance or synthetic]
+    DATA --> BUNDLE[(CompanyDataBundle)]
+
+    BUNDLE --> FIN[Financial Agent]
+    BUNDLE --> VAL[Valuation Agent]
+    BUNDLE --> TEC[Technical Agent]
+    BUNDLE --> NEWS[News Agent]
+    BUNDLE --> FILE[Filings RAG Agent]
+    BUNDLE --> SOC[Social Sentiment Agent]
+    BUNDLE --> MAC[Macro Agent]
+    BUNDLE --> RISK[Risk Agent]
+
+    FIN & VAL & TEC & NEWS & FILE & SOC & MAC & RISK -->|AgentResult| PRED[Prediction Agent]
+    PRED -->|features| MODEL{{Predictor<br/>HeuristicEnsemble → ML}}
+    MODEL --> PRED
+    PRED --> EXPL[Explainability Agent<br/>SHAP-style attribution]
+    EXPL --> REP[[ResearchReport]]
+    REP --> U

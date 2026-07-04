@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph Client
+      FE[Next.js Dashboard<br/>Phase 10]
+    end
+
+    subgraph Backend[FastAPI Backend]
+      MW[Middleware<br/>rate limit · logging · CORS]
+      API[Routers<br/>/health · /analyze]
+      DI[Dependency Injection]
+      MW --> API --> DI
+    end
+
+    subgraph Domain
+      ORCH[Orchestrator]
+      AGENTS[8 Specialist Agents]
+      MLP[Predictor / Ensemble]
+      EXPL[Explainability]
+      ORCH --> AGENTS --> MLP --> EXPL
+    end
+
+    subgraph Infra[Pluggable Infra]
+      LLM[(LLM<br/>offline→hosted)]
+      CACHE[(Cache<br/>memory→Redis)]
+      DB[(Postgres<br/>optional)]
+      VEC[(ChromaDB<br/>RAG)]
+    end
+
+    FE -->|REST| MW
+    DI --> ORCH
+    AGENTS --> LLM
+    API --> CACHE
+    EXPL --> DB
+    AGENTS --> VEC

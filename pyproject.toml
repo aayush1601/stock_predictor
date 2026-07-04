@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "equity-research-platform"
+version = "0.2.0"
+description = "Agentic AI Equity Research Platform (NSE/BSE) — explainable outperformance probability"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Aayush Goyal" }]
+
+# Runtime deps are tracked in requirements.txt / requirements-ml.txt so the
+# offline core stays light. Editable install exposes the top-level packages
+# (agents, services, models, ...) for clean imports.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.4", "mypy>=1.10"]
+
+[tool.setuptools]
+# Expose the spec-mandated top-level packages for `import agents`, etc.
+packages = [
+  "backend", "agents", "services", "models", "pipelines",
+  "rag", "training", "evaluation", "database",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]

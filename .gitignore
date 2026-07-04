@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# ML artifacts / data
+models/artifacts/*.pkl
+models/artifacts/*.joblib
+models/artifacts/*.onnx
+data/
+*.parquet
+*.csv
+!tests/**/*.csv
+
+# RAG / vector store
+rag/store/chroma/
+*.sqlite3
+
+# Node / frontend
+node_modules/
+.next/
+out/
+frontend/.env*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.log
